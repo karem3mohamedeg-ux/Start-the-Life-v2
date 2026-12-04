@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#176b43">
+<title>Start the Life</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ color:#17432f;
+ min-height:100vh;
+ background:
+ linear-gradient(rgba(235,248,238,.78),rgba(235,248,238,.88)),
+ url("background.jpg") center center / cover fixed no-repeat;
+}
+
+header{
+ background:linear-gradient(135deg,#105c39eF,#23945feF);
+ color:white;
+ text-align:center;
+ padding:28px 12px;
+ border-radius:0 0 28px 28px;
+ box-shadow:0 5px 18px #123d2830;
+}
+
+header h1{font-size:29px;margin:5px}
+header p{margin:8px}
+
+.container{
+ max-width:650px;
+ margin:auto;
+ padding:15px;
+}
+
+.card{
+ background:rgba(255,255,255,.94);
+ border:1px solid #dceee1;
+ border-radius:20px;
+ padding:18px;
+ margin:15px 0;
+ box-shadow:0 5px 18px #17432f20;
+}
+
+.welcome{
+ background:linear-gradient(130deg,#e8f7edee,#f3faffee);
+}
+
+h2{color:#17613e;margin-top:0}
+
+button{
+ border:0;
+ background:linear-gradient(120deg,#167b49,#269b64);
+ color:white;
+ padding:12px 17px;
+ border-radius:12px;
+ font-size:15px;
+ margin:5px 3px;
+ cursor:pointer;
+}
+
+button:disabled{background:#9eafa3}
+
+.task{
+ background:#f8fcf9;
+ border:1px solid #dcece1;
+ border-right:5px solid #269b64;
+ border-radius:13px;
+ padding:13px;
+ margin:12px 0;
+}
+
+.score{
+ font-size:30px;
+ color:#16864b;
+ font-weight:bold;
+}
+
+.small{font-size:13px;color:#668474}
+.hidden{display:none}
+#articleText{line-height:1.9}
+footer{text-align:center;color:#315e45;padding:20px}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>🌱 ابدأ الحياة</h1>
+ <p>Start the Life</p>
+ <p>معًا من أجل بيئة أفضل 🌍</p>
+ <small>مدرسة منشية الأمراء</small>
+</header>
+
+<div class="container">
+
+<section class="card welcome" id="login">
+ <h2>أهلاً بك في ابدأ الحياة 🌿</h2>
+ <p>ابدأ رحلتك نحو بيئة أنظف ومستقبل أفضل.</p>
+ <button onclick="guestLogin()">الدخول كضيف</button>
+ <p class="small">تسجيل Google وFacebook سيتم ربطه فعليًا لاحقًا.</p>
+</section>
+
+<main id="app" class="hidden">
+
+<section class="card welcome">
+ <h2>أهلاً بك يا صديق البيئة 🌍</h2>
+ <p>كل مهمة صغيرة تصنع فرقًا كبيرًا.</p>
+ <p>نقاطك الحالية:</p>
+ <div class="score" id="score">0</div>
+ <p id="level">المستوى: مبتدئ 🌱</p>
+</section>
+
+<section class="card">
+ <h2>🎯 مهام اليوم</h2>
+ <p class="small">تتجدد المهام تلقائيًا كل يوم.</p>
+ <div id="tasks"></div>
+</section>
+
+<section class="card">
+ <h2>📖 المقال التعليمي</h2>
+ <div id="articleText">اختر مهمة واضغط على اقرأ المقال.</div>
+</section>
+
+<section class="card">
+ <h2>🏆 إنجازاتك</h2>
+ <p id="achievements">أكمل المهام لتحصل على إنجازاتك!</p>
+</section>
+
+<section class="card">
+ <h2>🔔 الإشعارات</h2>
+ <p>السماح بإظهار إشعار تجريبي.</p>
+ <button onclick="enableNotifications()">تفعيل الإشعارات</button>
+</section>
+
+<section class="card">
+ <h2>⚙️ الإعدادات</h2>
+ <button onclick="resetProgress()">إعادة ضبط النقاط</button>
+ <button onclick="logout()">تسجيل الخروج</button>
+</section>
+
+</main>
+</div>
+
+<footer>
+ تصميم وتطوير: كريم محمد صبري
+</footer>
+
+<script>
+const taskList=[
+["توفير المياه","المياه نعمة عظيمة. أغلق صنبور المياه أثناء تنظيف أسنانك، ولا تترك المياه تتدفق دون حاجة."],
+["زراعة نبات","النباتات تساعد على تنقية الهواء وتجميل المكان. ازرع نباتًا صغيرًا واهتم به."],
+["تقليل البلاستيك","استخدم حقيبة قابلة لإعادة الاستخدام بدلًا من الأكياس البلاستيكية قدر الإمكان."],
+["نظافة الشارع","ضع المخلفات في سلة القمامة وشجع من حولك على المحافظة على النظافة."],
+["ترشيد الكهرباء","أطفئ المصابيح والأجهزة عند عدم الحاجة إليها لتوفير الطاقة."],
+["إعادة الاستخدام","أعد استخدام الأشياء التي تصلح لذلك بدلًا من التخلص منها."],
+["نشر الوعي","شارك معلومة مفيدة عن البيئة مع أسرتك وأصدقائك."],
+["تنظيف المكان","خصص وقتًا لترتيب وتنظيف المكان المحيط بك."],
+["حماية الأشجار","حافظ على الأشجار ولا تتلف أغصانها."],
+["فرز المخلفات","افصل المواد القابلة لإعادة التدوير لتسهيل الاستفادة منها."]
+];
+
+let score=Number(localStorage.getItem("stl_score")||0);
+let today=new Date().toDateString();
+let savedDay=localStorage.getItem("stl_day");
+let completed=JSON.parse(localStorage.getItem("stl_done")||"[]");
+
+if(savedDay!==today){
+ completed=[];
+ localStorage.setItem("stl_day",today);
+ localStorage.setItem("stl_done","[]");
+}
+
+function guestLogin(){
+ localStorage.setItem("stl_guest","yes");
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ showTasks();
+ updateScore();
+}
+
+function showTasks(){
+ let start=Math.floor(new Date().setHours(0,0,0,0)/86400000)%taskList.length;
+ let html="";
+
+ for(let i=0;i<5;i++){
+  let index=(start+i)%taskList.length;
+  let task=taskList[index];
+  let done=completed.includes(task[0]);
+
+  html+=`
+  <div class="task">
+   <h3>${task[0]}</h3>
+   <button onclick="openArticle(${index})">اقرأ المقال</button>
+   <button ${done?"disabled":""} onclick="completeTask(${index})">
+   ${done?"تم الإنجاز ✓":"أنجزت المهمة"}
+   </button>
+  </div>`;
+ }
+
+ document.getElementById("tasks").innerHTML=html;
+}
+
+function openArticle(index){
+ let task=taskList[index];
+ document.getElementById("articleText").innerHTML=
+ "<h3>"+task[0]+"</h3><p>"+task[1]+"</p>";
+ document.getElementById("articleText").scrollIntoView({behavior:"smooth"});
+}
+
+function completeTask(index){
+ let title=taskList[index][0];
+ if(completed.includes(title))return;
+
+ completed.push(title);
+ score+=10;
+
+ localStorage.setItem("stl_score",score);
+ localStorage.setItem("stl_done",JSON.stringify(completed));
+
+ showTasks();
+ updateScore();
+}
+
+function updateScore(){
+ document.getElementById("score").textContent=score;
+
+ let level="مبتدئ 🌱";
+ if(score>=100)level="بطل البيئة 🌳";
+ else if(score>=50)level="صديق البيئة 🌿";
+
+ document.getElementById("level").textContent="المستوى: "+level;
+
+ let achievements=[];
+ if(score>=10)achievements.push("🏅 أول إنجاز");
+ if(score>=50)achievements.push("🌿 صديق البيئة");
+ if(score>=100)achievements.push("🌳 بطل البيئة");
+
+ document.getElementById("achievements").textContent=
+ achievements.length?achievements.join(" — "):"أكمل المهام لتحصل على إنجازاتك!";
+}
+
+function enableNotifications(){
+ if(!("Notification" in window)){
+  alert("الإشعارات غير مدعومة هنا.");
+  return;
+ }
+
+ Notification.requestPermission().then(permission=>{
+  if(permission==="granted"){
+   new Notification("ابدأ الحياة 🌱",{
+    body:"حان وقت مهمتك البيئية!"
+   });
+   alert("تم السماح بالإشعار التجريبي.");
+  }else{
+   alert("لم يتم السماح بالإشعارات.");
+  }
+ });
+}
+
+function resetProgress(){
+ if(confirm("هل تريد إعادة ضبط النقاط والإنجازات؟")){
+  score=0;
+  completed=[];
+  localStorage.setItem("stl_score",0);
+  localStorage.setItem("stl_done","[]");
+  showTasks();
+  updateScore();
+ }
+}
+
+function logout(){
+ localStorage.removeItem("stl_guest");
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+}
+
+if(localStorage.getItem("stl_guest")==="yes"){
+ guestLogin();
+}
+</script>
+
+</body>
+</html>
